@@ -9,410 +9,590 @@
     <link href="https://fonts.googleapis.com/css2?family=Italianno&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <!-- Librería para exportar a Excel nativo (.xlsx) -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-
     <style>
         :root {
             --bg-offwhite: #FDFCF8;
             --bg-ivory: #F3F0E9;
             --color-nude: #E3DBCC;
+            --color-nude-hover: #D5C7B3;
             --text-dark: #2A2621;
             --text-muted: #736B60;
-            --sidebar-width: 250px;
-            --transition-smooth: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+            --card-shadow: rgba(42, 38, 33, 0.05);
+            --sidebar-width: 260px;
         }
 
         body {
             background-color: var(--bg-ivory);
             color: var(--text-dark);
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            margin: 0;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
             min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
         }
 
-        /* === Estilos del Sidebar === */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--color-nude-hover); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+        /* ==================== SIDEBAR OFICIAL ==================== */
         .sidebar {
-            width: var(--sidebar-width); background: var(--bg-offwhite);
-            border-right: 1px solid var(--color-nude); height: 100vh;
-            position: fixed; top: 0; left: 0; display: flex; flex-direction: column;
-            padding: 1.4rem 1rem; z-index: 100;
+            width: var(--sidebar-width);
+            background: var(--bg-offwhite);
+            border-right: 1px solid var(--color-nude);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 1.5rem 1rem;
+            z-index: 100;
         }
+        .sidebar-scrollable { overflow-y: auto; flex-grow: 1; padding-right: 5px; }
+
         .brand-header {
-            display: flex; align-items: center; gap: 12px; padding-bottom: 1.2rem;
-            border-bottom: 1px solid var(--color-nude); margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 1.2rem;
+            border-bottom: 1px solid var(--color-nude);
+            margin-bottom: 1rem;
         }
         .brand-avatar {
-            width: 42px; height: 42px; background: var(--text-dark); color: var(--bg-offwhite);
-            border-radius: 50%; display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 4px 10px rgba(42,38,33,0.2);
+            width: 44px;
+            height: 44px;
+            background: var(--text-dark);
+            color: var(--bg-offwhite);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
         }
-        .brand-title { font-family: 'Italianno', cursive; font-size: 2.1rem; margin: 0; line-height: 0.8; }
-        .brand-sub { font-size: 0.72rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
-        
-        .nav-category { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-muted); font-weight: 800; margin: 1.5rem 0 0.5rem 0.8rem; }
+        .brand-title {
+            font-family: 'Italianno', cursive, serif;
+            font-size: 2.2rem;
+            color: var(--text-dark);
+            line-height: 0.8;
+            margin: 0;
+        }
+        .brand-sub { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
+
+        .nav-category {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin: 1.2rem 0 0.4rem 0.8rem;
+        }
         .sidebar-nav .nav-link {
-            color: var(--text-muted); font-weight: 600; font-size: 0.88rem; padding: 12px 16px;
-            border-radius: 12px; display: flex; align-items: center; gap: 12px; margin-bottom: 6px; text-decoration: none;
-            transition: var(--transition-smooth);
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 10px 14px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 4px;
+            text-decoration: none;
+            transition: all 0.15s ease;
         }
-        .sidebar-nav .nav-link:hover { background: rgba(227, 219, 204, 0.4); color: var(--text-dark); transform: translateX(4px); }
-        .sidebar-nav .nav-link.active { background: var(--text-dark); color: var(--bg-offwhite); box-shadow: 0 6px 16px rgba(42,38,33,0.2); }
-
-        .main-wrapper { margin-left: var(--sidebar-width); padding: 2.5rem; }
-
-        /* === Animaciones Elegantes === */
-        @keyframes fadeSlideUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-entrada { animation: fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; }
-        .delay-1 { animation-delay: 0.1s; }
-        .delay-2 { animation-delay: 0.2s; }
-        .delay-3 { animation-delay: 0.3s; }
-
-        /* === Tarjetas (KPIs) === */
-        .summary-card {
-            background: #fff; border: 1px solid rgba(227, 219, 204, 0.6); border-radius: 20px;
-            padding: 1.8rem; transition: var(--transition-smooth); position: relative; overflow: hidden;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
-        }
-        .summary-card::before {
-            content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%;
-            background: var(--text-dark); opacity: 0; transition: var(--transition-smooth);
-        }
-        .summary-card:hover { transform: translateY(-6px); box-shadow: 0 16px 32px rgba(42,38,33,0.08); border-color: transparent; }
-        .summary-card:hover::before { opacity: 1; }
-        
-        .card-dark { background: var(--text-dark); color: white; border: none; }
-        .card-dark::before { background: var(--color-nude); }
-        .card-dark .text-muted { color: rgba(255,255,255,0.6) !important; }
-
-        /* === Filtros === */
-        .filter-panel {
-            background: #fff; border: 1px solid rgba(227, 219, 204, 0.5); border-radius: 20px;
-            padding: 1.5rem 2rem; box-shadow: 0 8px 24px rgba(42,38,33,0.03);
-        }
-        .form-control, .form-select { 
-            border-radius: 12px; padding: 12px 16px; border: 1px solid var(--color-nude); 
-            background-color: var(--bg-offwhite); font-weight: 500; transition: var(--transition-smooth); 
-        }
-        .form-control:focus, .form-select:focus { 
-            border-color: var(--text-dark); box-shadow: 0 0 0 4px rgba(42,38,33,0.08); background-color: #fff;
+        .sidebar-nav .nav-link:hover { background: var(--bg-ivory); color: var(--text-dark); }
+        .sidebar-nav .nav-link.active {
+            background: var(--text-dark);
+            color: var(--bg-offwhite);
+            box-shadow: 0 4px 12px rgba(42, 38, 33, 0.12);
         }
 
-        /* === Tabla Estilo Lista Separada === */
-        .table-container { margin-top: 1rem; }
-        .table-custom { width: 100%; border-collapse: separate; border-spacing: 0 12px; }
-        .table-custom thead th { 
-            border: none; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; 
-            letter-spacing: 1.5px; padding: 0 1rem 0.5rem 1rem; font-weight: 800;
+        /* ==================== CONTENIDO PRINCIPAL ==================== */
+        .main-wrapper {
+            margin-left: var(--sidebar-width);
+            padding: 2rem 2.5rem;
         }
-        
-        .table-custom tbody tr { 
-            background: #fff; box-shadow: 0 2px 8px rgba(42,38,33,0.03); 
-            transition: var(--transition-smooth); opacity: 0; animation: fadeSlideUp 0.5s ease forwards;
-        }
-        .table-custom tbody tr:hover { 
-            transform: translateY(-3px) scale(1.005); 
-            box-shadow: 0 12px 24px rgba(42,38,33,0.08); position: relative; z-index: 2;
-        }
-        .table-custom td { padding: 1.2rem 1rem; border: none; vertical-align: middle; border-top: 1px solid transparent; border-bottom: 1px solid transparent; }
-        .table-custom td:first-child { border-top-left-radius: 16px; border-bottom-left-radius: 16px; border-left: 1px solid transparent; }
-        .table-custom td:last-child { border-top-right-radius: 16px; border-bottom-right-radius: 16px; border-right: 1px solid transparent; }
-        .table-custom tbody tr:hover td { border-color: rgba(227, 219, 204, 0.4); }
 
-        .badge-estado { font-weight: 800; padding: 0.5em 1em; border-radius: 10px; font-size: 0.72rem; letter-spacing: 0.5px; }
-        
-        .btn-ver { 
-            background: var(--bg-ivory); color: var(--text-dark); border: none; 
-            border-radius: 10px; padding: 8px 16px; font-weight: 700; transition: var(--transition-smooth);
+        .card-custom {
+            background: var(--bg-offwhite);
+            border: 1px solid var(--color-nude);
+            border-radius: 20px;
+            box-shadow: 0 4px 15px var(--card-shadow);
         }
-        .btn-ver:hover { background: var(--text-dark); color: #fff; transform: scale(1.05); }
 
-        /* Estilo Botón Excel */
-        .btn-excel {
-            background-color: #107c41; color: white; border: none; transition: var(--transition-smooth);
+        .kpi-card {
+            background: var(--bg-offwhite);
+            border: 1px solid var(--color-nude);
+            border-radius: 18px;
+            padding: 1.15rem 1.35rem;
+            box-shadow: 0 4px 12px var(--card-shadow);
         }
-        .btn-excel:hover { background-color: #0b5e31; color: white; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(16, 124, 65, 0.3); }
-
-        .spinner-custom {
-            width: 40px; height: 40px; border: 4px solid var(--color-nude);
-            border-top-color: var(--text-dark); border-radius: 50%;
-            animation: spin 1s linear infinite; margin: 2rem auto;
+        .kpi-card.dark {
+            background: var(--text-dark);
+            color: var(--bg-offwhite);
         }
-        @keyframes spin { to { transform: rotate(360deg); } }
+        .kpi-label {
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-muted);
+        }
+        .kpi-card.dark .kpi-label { color: #D5C7B3; }
+        .kpi-value {
+            font-size: 1.75rem;
+            font-weight: 800;
+            margin-top: 0.2rem;
+        }
+        .kpi-card.dark .kpi-value { color: #22C55E; }
 
-        /* Ocultar elementos al imprimir en papel/PDF */
+        .pill-rango {
+            border: 1px solid var(--color-nude);
+            background: var(--bg-ivory);
+            color: var(--text-dark);
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+        .pill-rango.active-pill {
+            background: var(--text-dark);
+            color: var(--bg-offwhite);
+            border-color: var(--text-dark);
+        }
+
+        .table thead th {
+            background-color: var(--bg-ivory);
+            color: var(--text-muted);
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            border-bottom: 1px solid var(--color-nude);
+            padding: 0.85rem 1rem;
+        }
+        .table tbody td {
+            padding: 0.9rem 1rem;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--color-nude);
+        }
+
+        .badge-est {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+        .b-pagada { background: #DCFCE7; color: #15803D; }
+        .b-abierta { background: #FEF3C7; color: #B45309; }
+        .b-cancelada { background: #FEE2E2; color: #B91C1C; }
+
+        .modal-content {
+            background-color: var(--bg-offwhite);
+            border: 1px solid var(--color-nude);
+            border-radius: 20px;
+        }
+        .form-control, .form-select {
+            background-color: #fff;
+            border: 1px solid var(--color-nude);
+            border-radius: 10px;
+            padding: 0.55rem 0.85rem;
+        }
+
         @media print {
-            .sidebar, .filter-panel, .d-flex.gap-2, .btn-ver { display: none !important; }
+            .sidebar, .no-print { display: none !important; }
             .main-wrapper { margin-left: 0; padding: 0; }
-            .table-custom tbody tr { box-shadow: none; border-bottom: 1px solid #ddd; }
             body { background: #fff; }
+        }
+        @media (max-width: 991px) {
+            .sidebar { position: static; width: 100%; height: auto; }
+            .main-wrapper { margin-left: 0; padding: 1.25rem; }
         }
     </style>
 </head>
 <body>
 
-<aside class="sidebar">
-    <div class="sidebar-scrollable">
-        <div class="brand-header">
-            <div class="brand-avatar"><i class="fa-solid fa-calculator"></i></div>
+    <!-- SIDEBAR OFICIAL SAZÓNTRACK -->
+    <aside class="sidebar no-print">
+        <div class="sidebar-scrollable">
+            <div class="brand-header">
+                <div class="brand-avatar">
+                    <i class="fa-solid fa-concierge-bell"></i>
+                </div>
+                <div>
+                    <h2 class="brand-title">SazónTrack</h2>
+                    <span class="brand-sub">Panel de Control</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-category">Principal</div>
+                <a href="index.html" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
+                <a href="caja.html" class="nav-link"><i class="fa-solid fa-cash-register"></i> Caja POS</a>
+                <a href="mesas.html" class="nav-link"><i class="fa-solid fa-utensils"></i> Mapa Mesas</a>
+                <a href="reservas.html" class="nav-link"><i class="fa-solid fa-calendar-check"></i> Reservaciones</a>
+                <a href="kds_cocina.html" class="nav-link"><i class="fa-solid fa-fire-burner"></i> KDS Cocina</a>
+                <a href="kds_barra.html" class="nav-link"><i class="fa-solid fa-martini-glass-citrus"></i> KDS Barra</a>
+
+                <div class="nav-category">Recursos Humanos</div>
+                <a href="asistencia.html" target="_blank" class="nav-link">
+                    <i class="fa-solid fa-clock"></i> Reloj Checador <i class="fa-solid fa-arrow-up-right-from-square ms-auto opacity-50" style="font-size: 0.7rem;"></i>
+                </a>
+                <a href="reporte_asistencia.html" class="nav-link"><i class="fa-solid fa-clipboard-user"></i> Control de Nómina</a>
+
+                <div class="nav-category">Administración (CRUDs)</div>
+                <a href="empleados.html" class="nav-link"><i class="fa-solid fa-users"></i> Empleados</a>
+                <a href="productos.html" class="nav-link"><i class="fa-solid fa-burger"></i> Menú</a>
+                <a href="recetas.html" class="nav-link"><i class="fa-solid fa-file-invoice-dollar"></i> Recetas</a>
+                <a href="inventario.html" class="nav-link"><i class="fa-solid fa-boxes-stacked"></i> Insumos e Inventario</a>
+                <a href="modificadores.html" class="nav-link"><i class="fa-solid fa-code-branch"></i> Modificadores</a>
+                <a href="historial_comandas.html" class="nav-link active"><i class="fa-solid fa-receipt"></i> Histórico Comandas</a>
+                <a href="turno.html" class="nav-link"><i class="fa-solid fa-vault"></i> Turnos y Cortes</a>
+                <a href="reporte_ventas.html" class="nav-link"><i class="fa-solid fa-chart-line"></i> Reporte de Ventas</a>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main-wrapper">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
             <div>
-                <h2 class="brand-title">SazónTrack</h2>
-                <span class="brand-sub">Admin POS</span>
+                <h3 class="fw-bold m-0">Histórico de Comandas</h3>
+                <p class="text-muted small m-0">Consulta órdenes, estados, montos y detalle de platillos vendidos.</p>
             </div>
-        </div>
-        <nav class="sidebar-nav">
-            <div class="nav-category">Principal</div>
-            <a href="index.html" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
-            <a href="caja.html" class="nav-link"><i class="fa-solid fa-cash-register"></i> Caja POS</a>
-            <a href="turno.html" class="nav-link"><i class="fa-solid fa-vault"></i> Turnos y Cortes</a>
-            <a href="historial_comandas.html" class="nav-link active"><i class="fa-solid fa-receipt"></i> Historial Comandas</a>
-            <a href="mesas.html" class="nav-link"><i class="fa-solid fa-utensils"></i> Mapa Mesas</a>
-
-            <div class="nav-category">Recursos Humanos</div>
-            <a href="asistencia.html" class="nav-link"><i class="fa-solid fa-clock"></i> Reloj Checador</a>
-            <a href="reporte_asistencia.html" class="nav-link"><i class="fa-solid fa-file-invoice-dollar"></i> Asistencias y Nómina</a>
-        </nav>
-    </div>
-</aside>
-
-<main class="main-wrapper">
-    <!-- Header con Botones de Exportación -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3 bg-white p-4 rounded-4 border-0 shadow-sm animate-entrada">
-        <div>
-            <h4 class="fw-800 m-0"><i class="fa-solid fa-receipt me-2 text-dark opacity-75"></i>Histórico de Comandas</h4>
-            <small class="text-muted fw-bold">Auditoría, revisión y estatus de todas las órdenes del sistema</small>
-        </div>
-        <div class="d-flex gap-2">
-            <button onclick="exportarExcel()" class="btn btn-excel rounded-pill fw-bold btn-sm px-4 py-2 shadow-sm">
-                <i class="fa-solid fa-file-excel me-2"></i> Excel
-            </button>
-            <button onclick="window.print()" class="btn btn-dark rounded-pill fw-bold btn-sm px-4 py-2 shadow-sm transition-smooth">
-                <i class="fa-solid fa-print me-2"></i> Imprimir
-            </button>
-        </div>
-    </div>
-
-    <!-- KPIs -->
-    <div class="row g-4 mb-4">
-        <div class="col-md-4 animate-entrada delay-1">
-            <div class="summary-card">
-                <small class="text-muted fw-bold letter-spacing-1">TOTAL ÓRDENES</small>
-                <h2 class="fw-800 m-0 mt-2" id="kpiOrdenes">0</h2>
-            </div>
-        </div>
-        <div class="col-md-4 animate-entrada delay-2">
-            <div class="summary-card card-dark">
-                <small class="text-muted fw-bold letter-spacing-1">INGRESOS (PAGADAS)</small>
-                <h2 class="fw-800 m-0 mt-2 text-success" id="kpiIngresos">$0.00</h2>
-            </div>
-        </div>
-        <div class="col-md-4 animate-entrada delay-3">
-            <div class="summary-card">
-                <small class="text-muted fw-bold letter-spacing-1">CANCELADAS / MERMA</small>
-                <h2 class="fw-800 m-0 mt-2 text-danger" id="kpiCanceladas">0</h2>
-            </div>
-        </div>
-    </div>
-
-    <!-- Filtros -->
-    <div class="filter-panel animate-entrada delay-2 mb-4">
-        <h6 class="fw-800 mb-3 text-dark small text-uppercase letter-spacing-1"><i class="fa-solid fa-sliders me-2"></i> Filtros de Búsqueda</h6>
-        <div class="row g-3 align-items-end">
-            <div class="col-md-3">
-                <label class="form-label small fw-bold text-muted">Desde</label>
-                <input type="date" id="fechaInicio" class="form-control">
-            </div>
-            <div class="col-md-3">
-                <label class="form-label small fw-bold text-muted">Hasta</label>
-                <input type="date" id="fechaFin" class="form-control">
-            </div>
-            <div class="col-md-4">
-                <label class="form-label small fw-bold text-muted">Estado de Comanda</label>
-                <select id="selectEstado" class="form-select fw-bold">
-                    <option value="todas">Todos los Estados</option>
-                    <option value="pagada">✅ Pagadas (Cerradas)</option>
-                    <option value="abierta">🕒 Abiertas / En Turno</option>
-                    <option value="cancelada">❌ Canceladas</option>
-                </select>
-            </div>
-            <div class="col-md-2">
-                <button class="btn btn-dark w-100 fw-bold py-3 rounded-3 shadow-sm" onclick="cargarHistorial()">
-                    <i class="fa-solid fa-search me-1"></i> Buscar
+            <div class="d-flex gap-2 no-print">
+                <button type="button" class="btn btn-outline-success fw-bold rounded-3 px-3" onclick="exportarCSV()">
+                    <i class="fa-solid fa-file-csv me-1"></i> Exportar CSV
+                </button>
+                <button type="button" class="btn btn-dark fw-bold rounded-3 px-3" onclick="window.print()">
+                    <i class="fa-solid fa-print me-1"></i> Imprimir
                 </button>
             </div>
         </div>
+
+        <!-- KPIs -->
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl-3">
+                <div class="kpi-card">
+                    <div class="kpi-label">Total Órdenes</div>
+                    <div class="kpi-value" id="kpiTotalOrdenes">0</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="kpi-card dark">
+                    <div class="kpi-label">Ingresos (Pagadas)</div>
+                    <div class="kpi-value" id="kpiIngresos">$0.00</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="kpi-card">
+                    <div class="kpi-label">Abiertas / En Curso</div>
+                    <div class="kpi-value text-warning" id="kpiAbiertas">0</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="kpi-card">
+                    <div class="kpi-label">Canceladas / Merma</div>
+                    <div class="kpi-value text-danger" id="kpiCanceladas">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FILTROS -->
+        <div class="card-custom p-3 mb-4 no-print">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                <span class="small fw-bold text-muted me-1">Rango rápido:</span>
+                <button type="button" class="pill-rango" onclick="setRango(0, this)">Hoy</button>
+                <button type="button" class="pill-rango" onclick="setRango(7, this)">Últimos 7 días</button>
+                <button type="button" class="pill-rango active-pill" id="btnDefault30" onclick="setRango(30, this)">Últimos 30 días</button>
+                <button type="button" class="pill-rango" id="btnTodasFechas" onclick="setRango(-1, this)">Todas las fechas</button>
+            </div>
+
+            <div class="row g-2 align-items-end">
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold text-muted mb-1">Desde</label>
+                    <input type="date" id="fechaInicio" class="form-control">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold text-muted mb-1">Hasta</label>
+                    <input type="date" id="fechaFin" class="form-control">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold text-muted mb-1">Estado</label>
+                    <select id="estadoFiltro" class="form-select fw-semibold" onchange="cargarComandas()">
+                        <option value="todas">Todos los Estados</option>
+                        <option value="abiertas">Abiertas / En Curso</option>
+                        <option value="pagadas">Pagadas / Cerradas</option>
+                        <option value="canceladas">Canceladas / Merma</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold text-muted mb-1">Buscar Folio, Mesa o Empleado</label>
+                    <input type="text" id="busquedaTexto" class="form-control" placeholder="Ej. ORD-, Mesa 2, Admin..." oninput="filtrarLocal()" onkeydown="if(event.key==='Enter'){cargarComandas();}">
+                </div>
+                <div class="col-md-2">
+                    <button type="button" class="btn btn-dark w-100 fw-bold rounded-3" onclick="cargarComandas()">
+                        <i class="fa-solid fa-magnifying-glass me-1"></i> Buscar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TABLA -->
+        <div class="card-custom overflow-hidden">
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Folio</th>
+                            <th>Fecha y Hora</th>
+                            <th>Mesa / Tipo</th>
+                            <th>Atendió</th>
+                            <th>Platillos</th>
+                            <th>Total</th>
+                            <th>Estado</th>
+                            <th class="text-end pe-4 no-print">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaComandas">
+                        <tr><td colspan="8" class="text-center py-4 text-muted">Cargando comandas...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL DETALLE DE ORDEN -->
+    <div class="modal fade" id="modalDetalle" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-bottom border-secondary-subtle">
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0" id="mFolio">ORD-000</h5>
+                        <small class="text-muted" id="mSub">Mesa · Fecha</small>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div id="mItems" style="max-height: 280px; overflow-y: auto;"></div>
+                    <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top border-dark">
+                        <span class="fw-bold">Total de la Orden:</span>
+                        <span class="fs-5 fw-bold" id="mTotal">$0.00</span>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 pt-0 px-4 pb-4">
+                    <button type="button" class="btn btn-dark fw-bold rounded-3 px-4" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <!-- Tabla -->
-    <div class="table-container animate-entrada delay-3">
-        <table class="table-custom">
-            <thead>
-                <tr>
-                    <th style="width: 10%">Folio</th>
-                    <th style="width: 20%">Fecha y Hora</th>
-                    <th style="width: 15%">Mesa / Tipo</th>
-                    <th style="width: 20%">Atendió</th>
-                    <th style="width: 15%">Total</th>
-                    <th style="width: 10%">Estado</th>
-                    <th style="width: 10%" class="text-center">Acción</th>
-                </tr>
-            </thead>
-            <tbody id="tablaHistorialBody">
-                <!-- El spinner de carga se insertará aquí mediante JS -->
-            </tbody>
-        </table>
-    </div>
-</main>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let comandasCargadas = [];
+        let comandasFiltradas = [];
+        let modalDetalleInst = null;
 
-<script>
-    // Variable global para almacenar los datos actuales de la tabla para Excel
-    let datosComandasGlobal = [];
-
-    document.addEventListener('DOMContentLoaded', () => {
-        const hoy = new Date().toISOString().split('T')[0];
-        document.getElementById('fechaInicio').value = hoy;
-        document.getElementById('fechaFin').value = hoy;
-        cargarHistorial();
-    });
-
-    async function cargarHistorial() {
-        const fInicio = document.getElementById('fechaInicio').value;
-        const fFin = document.getElementById('fechaFin').value;
-        const estado = document.getElementById('selectEstado').value;
-        const tbody = document.getElementById('tablaHistorialBody');
-
-        tbody.innerHTML = `<tr><td colspan="7"><div class="spinner-custom"></div><p class="text-center text-muted fw-bold mt-2">Buscando comandas...</p></td></tr>`;
-
-        try {
-            const resp = await fetch(`api/comandas/historial.php?fecha_inicio=${fInicio}&fecha_fin=${fFin}&estado=${estado}`);
-            const data = await resp.json();
-            
-            // Guardamos los datos en la variable global para poder exportarlos luego
-            datosComandasGlobal = data.data || [];
-            
-            setTimeout(() => {
-                renderizarTabla(datosComandasGlobal);
-            }, 300);
-
-        } catch (error) {
-            console.error(error);
-            tbody.innerHTML = `<tr><td colspan="7" class="text-center text-danger py-4 fw-bold"><i class="fa-solid fa-triangle-exclamation me-2"></i>Error de conexión.</td></tr>`;
-            datosComandasGlobal = [];
-        }
-    }
-
-    function renderizarTabla(comandas) {
-        const tbody = document.getElementById('tablaHistorialBody');
-        tbody.innerHTML = '';
-
-        let totalOrdenes = 0;
-        let ingresosPagadas = 0;
-        let totalCanceladas = 0;
-
-        if (comandas.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="7" class="text-center py-5 text-muted fw-bold"><i class="fa-solid fa-inbox fa-2x mb-3 d-block opacity-50"></i>No hay comandas en este rango de fechas.</td></tr>`;
-            actualizarKPIs(0, 0, 0);
-            return;
+        function formatoFechaISO(d) {
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
         }
 
-        comandas.forEach((c, index) => {
-            totalOrdenes++;
-            const total = parseFloat(c.total);
+        function normalizarTexto(txt) {
+            return String(txt ?? '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
 
-            let badgeClass = 'bg-secondary';
-            let estadoTxt = (c.estado || '').toUpperCase();
-            let iconClass = '';
-            
-            if (estadoTxt === 'PAGADA' || estadoTxt === 'CERRADA') {
-                badgeClass = 'bg-success-subtle text-success';
-                iconClass = '<i class="fa-solid fa-check-circle me-1"></i>';
-                ingresosPagadas += total;
-            } else if (estadoTxt === 'ABIERTA' || estadoTxt === 'PENDIENTE') {
-                badgeClass = 'bg-warning-subtle text-warning-emphasis';
-                iconClass = '<i class="fa-solid fa-clock me-1"></i>';
-            } else if (estadoTxt === 'CANCELADA') {
-                badgeClass = 'bg-danger-subtle text-danger';
-                iconClass = '<i class="fa-solid fa-xmark-circle me-1"></i>';
-                totalCanceladas++;
+        function setRango(dias, btn) {
+            document.querySelectorAll('.pill-rango').forEach(b => b.classList.remove('active-pill'));
+            if (btn) btn.classList.add('active-pill');
+
+            const hoy = new Date();
+            const manana = new Date(hoy);
+            manana.setDate(hoy.getDate() + 1);
+
+            if (dias < 0) {
+                document.getElementById('fechaInicio').value = '';
+                document.getElementById('fechaFin').value = '';
+            } else {
+                const inicio = new Date(hoy);
+                inicio.setDate(hoy.getDate() - dias);
+                document.getElementById('fechaInicio').value = formatoFechaISO(inicio);
+                document.getElementById('fechaFin').value = formatoFechaISO(manana);
+            }
+            cargarComandas();
+        }
+
+        function formatearFechaHora(str) {
+            if (!str) return '-';
+            const d = new Date(String(str).replace(' ', 'T'));
+            if (isNaN(d.getTime())) return str;
+            return d.toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' +
+                   d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function badgeEstado(est) {
+            const e = String(est || '').toLowerCase();
+            if (['pagada', 'cerrada', 'completada', 'cobrada'].includes(e)) {
+                return `<span class="badge-est b-pagada">Pagada</span>`;
+            }
+            if (['cancelada', 'merma', 'anulada'].includes(e)) {
+                return `<span class="badge-est b-cancelada">Cancelada</span>`;
+            }
+            return `<span class="badge-est b-abierta">${escapeHtml(est || 'Abierta')}</span>`;
+        }
+
+        async function cargarComandas() {
+            const fInicio = document.getElementById('fechaInicio').value;
+            const fFin = document.getElementById('fechaFin').value;
+            const estado = document.getElementById('estadoFiltro').value;
+            const q = document.getElementById('busquedaTexto').value.trim();
+            const tbody = document.getElementById('tablaComandas');
+            tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted"><i class="fa-solid fa-spinner fa-spin me-2"></i>Consultando comandas...</td></tr>';
+
+            try {
+                const url = `api/comandas/historial.php?fecha_inicio=${encodeURIComponent(fInicio)}&fecha_fin=${encodeURIComponent(fFin)}&estado=${encodeURIComponent(estado)}&q=${encodeURIComponent(q)}`;
+                const resp = await fetch(url);
+                const json = await resp.json();
+                if (json.status !== 'success') throw new Error(json.message || 'Error al cargar');
+                comandasCargadas = Array.isArray(json.data) ? json.data : [];
+                filtrarLocal();
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-danger fw-bold">Error al consultar comandas: ${escapeHtml(err.message)}</td></tr>`;
+            }
+        }
+
+        function filtrarLocal() {
+            const q = normalizarTexto(document.getElementById('busquedaTexto').value);
+            comandasFiltradas = comandasCargadas.filter(c => {
+                if (!q) return true;
+                const campo = normalizarTexto(`${c.folio || ''} ${c.mesa || ''} ${c.mesero || ''} ${c.estado || ''} ${c.id_orden || ''}`);
+                return campo.includes(q);
+            });
+            renderTabla();
+        }
+
+        function renderTabla() {
+            const tbody = document.getElementById('tablaComandas');
+            let ingresos = 0;
+            let abiertas = 0;
+            let canceladas = 0;
+
+            comandasFiltradas.forEach(c => {
+                const e = String(c.estado || '').toLowerCase();
+                const monto = parseFloat(c.total || 0) || 0;
+                if (['pagada', 'cerrada', 'completada', 'cobrada'].includes(e)) {
+                    ingresos += monto;
+                } else if (['cancelada', 'merma', 'anulada'].includes(e)) {
+                    canceladas++;
+                } else {
+                    abiertas++;
+                }
+            });
+
+            document.getElementById('kpiTotalOrdenes').textContent = comandasFiltradas.length;
+            document.getElementById('kpiIngresos').textContent = '$' + ingresos.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('kpiAbiertas').textContent = abiertas;
+            document.getElementById('kpiCanceladas').textContent = canceladas;
+
+            if (!comandasFiltradas.length) {
+                tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">No se encontraron comandas con los filtros seleccionados.</td></tr>';
+                return;
             }
 
-            const animationDelay = Math.min(index * 0.08, 1); 
-
-            tbody.insertAdjacentHTML('beforeend', `
-                <tr style="animation-delay: ${animationDelay}s">
-                    <td class="fw-800 text-dark fs-6">#${c.folio}</td>
-                    <td>
-                        <span class="d-block fw-bold text-dark">${c.fecha_apertura ? c.fecha_apertura.split(' ')[0] : ''}</span>
-                        <span class="text-muted font-monospace small"><i class="fa-regular fa-clock me-1"></i>${c.fecha_apertura ? c.fecha_apertura.split(' ')[1] : ''}</span>
-                    </td>
-                    <td class="fw-800 text-dark"><i class="fa-solid fa-utensils me-2 text-muted"></i>${c.mesa}</td>
-                    <td class="fw-semibold text-muted"><i class="fa-solid fa-user me-2 opacity-50"></i>${c.mesero}</td>
-                    <td class="fw-900 text-dark fs-6">$${total.toFixed(2)}</td>
-                    <td><span class="badge badge-estado ${badgeClass}">${iconClass}${estadoTxt}</span></td>
-                    <td class="text-center">
-                        <button class="btn-ver" onclick="alert('Ticket detallado del Folio #${c.folio}')">
-                            <i class="fa-solid fa-eye"></i>
-                        </button>
-                    </td>
-                </tr>
-            `);
-        });
-
-        actualizarKPIs(totalOrdenes, ingresosPagadas, totalCanceladas);
-    }
-
-    function actualizarKPIs(ordenes, ingresos, canceladas) {
-        document.getElementById('kpiOrdenes').innerText = ordenes;
-        document.getElementById('kpiIngresos').innerText = `$${ingresos.toFixed(2)}`;
-        document.getElementById('kpiCanceladas').innerText = canceladas;
-    }
-
-    // === FUNCIÓN PARA EXPORTAR A EXCEL (.xlsx) ===
-    function exportarExcel() {
-        if (datosComandasGlobal.length === 0) {
-            alert("No hay comandas para exportar en este periodo.");
-            return;
+            tbody.innerHTML = comandasFiltradas.map((c, idx) => {
+                const cantItems = Array.isArray(c.items) ? c.items.reduce((acc, it) => acc + (parseInt(it.cantidad) || 1), 0) : 0;
+                const totalFmt = '$' + (parseFloat(c.total || 0) || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                return `
+                    <tr>
+                        <td class="ps-4 fw-bold">${escapeHtml(c.folio)}</td>
+                        <td class="small">${escapeHtml(formatearFechaHora(c.fecha_apertura))}</td>
+                        <td class="fw-semibold">${escapeHtml(c.mesa)}</td>
+                        <td class="small">${escapeHtml(c.mesero)}</td>
+                        <td><span class="badge bg-light text-dark border">${cantItems} prod.</span></td>
+                        <td class="fw-bold">${totalFmt}</td>
+                        <td>${badgeEstado(c.estado)}</td>
+                        <td class="text-end pe-4 no-print">
+                            <button type="button" class="btn btn-sm btn-outline-dark fw-semibold rounded-3" onclick="verDetalle(${idx})">
+                                Ver Detalle
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
         }
 
-        // 1. Mapear y limpiar los datos para que el Excel luzca profesional
-        const datosLimpios = datosComandasGlobal.map(c => ({
-            "Folio de Comanda": c.folio,
-            "Fecha y Hora de Apertura": c.fecha_apertura,
-            "Fecha y Hora de Cierre": c.fecha_cierre || 'En turno',
-            "Mesa / Tipo de Servicio": c.mesa,
-            "Atendido por": c.mesero,
-            "Estado": (c.estado || '').toUpperCase(),
-            "Total Generado (MXN)": parseFloat(c.total)
-        }));
+        function verDetalle(idx) {
+            const c = comandasFiltradas[idx];
+            if (!c) return;
+            document.getElementById('mFolio').textContent = c.folio;
+            document.getElementById('mSub').textContent = `${c.mesa} · Atendió: ${c.mesero} · ${formatearFechaHora(c.fecha_apertura)}`;
+            const items = Array.isArray(c.items) ? c.items : [];
+            const cont = document.getElementById('mItems');
 
-        // 2. Crear una hoja de trabajo (Worksheet) a partir del JSON
-        const worksheet = XLSX.utils.json_to_sheet(datosLimpios);
+            if (!items.length) {
+                cont.innerHTML = '<div class="py-3 text-center text-muted small">Sin platillos detallados registrados en esta orden.</div>';
+            } else {
+                cont.innerHTML = items.map(it => {
+                    const cant = parseInt(it.cantidad) || 1;
+                    const sub = cant * (parseFloat(it.precio) || 0);
+                    return `
+                        <div class="d-flex justify-content-between align-items-start py-2 border-bottom">
+                            <div>
+                                <div class="fw-bold small">${cant}x ${escapeHtml(it.nombre)}</div>
+                                ${it.notas ? `<div class="small text-warning-emphasis">Nota: ${escapeHtml(it.notas)}</div>` : ''}
+                            </div>
+                            <div class="fw-bold small">$${sub.toFixed(2)}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
 
-        // Ajustar el ancho de las columnas en Excel
-        const wscols = [
-            {wch: 18}, // Folio
-            {wch: 25}, // Apertura
-            {wch: 25}, // Cierre
-            {wch: 25}, // Mesa
-            {wch: 25}, // Atendido
-            {wch: 15}, // Estado
-            {wch: 20}  // Total
-        ];
-        worksheet['!cols'] = wscols;
+            document.getElementById('mTotal').textContent = '$' + (parseFloat(c.total || 0) || 0).toFixed(2);
+            modalDetalleInst.show();
+        }
 
-        // 3. Crear un nuevo libro de trabajo (Workbook) y añadir la hoja
-        const workbook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(workbook, worksheet, "Historial Comandas");
+        function exportarCSV() {
+            if (!comandasFiltradas.length) {
+                alert('No hay comandas para exportar.');
+                return;
+            }
+            const filas = [['Folio', 'Fecha', 'Mesa/Tipo', 'Atendio', 'Total', 'Estado']];
+            comandasFiltradas.forEach(c => {
+                filas.push([c.folio, c.fecha_apertura, c.mesa, c.mesero, c.total, c.estado]);
+            });
+            const csv = filas.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `historial_comandas_${formatoFechaISO(new Date())}.csv`;
+            a.click();
+        }
 
-        // 4. Descargar el archivo
-        const fechaActual = new Date().toISOString().split('T')[0];
-        XLSX.writeFile(workbook, `Reporte_Comandas_SazonTrack_${fechaActual}.xlsx`);
-    }
-</script>
-</script>
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            modalDetalleInst = new bootstrap.Modal(document.getElementById('modalDetalle'));
+            setRango(30, document.getElementById('btnDefault30'));
+        });
+    </script>
+    <script src="assets/js/sidebar.js"></script>
 </body>
 </html>

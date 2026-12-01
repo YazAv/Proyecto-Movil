@@ -30,7 +30,6 @@
             min-height: 100vh;
         }
 
-        /* Sidebar */
         .sidebar {
             width: var(--sidebar-width);
             background: var(--bg-offwhite);
@@ -39,10 +38,12 @@
             position: fixed;
             top: 0; left: 0;
             display: flex; flex-direction: column;
+            justify-content: space-between;
             padding: 1.4rem 1rem;
             z-index: 100;
         }
-        .sidebar-scrollable { overflow-y: auto; flex-grow: 1; }
+        .sidebar-scrollable { overflow-y: auto; flex-grow: 1; padding-right: 4px; }
+        .sidebar-footer { flex-shrink: 0; background: var(--bg-offwhite); }
         .brand-header {
             display: flex; align-items: center; gap: 12px;
             padding-bottom: 1.2rem; border-bottom: 1px solid var(--color-nude); margin-bottom: 1rem;
@@ -50,6 +51,7 @@
         .brand-avatar {
             width: 42px; height: 42px; background: var(--text-dark); color: var(--bg-offwhite);
             border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
         }
         .brand-title { font-family: 'Italianno', cursive; font-size: 2.1rem; margin: 0; line-height: 0.8; }
         .brand-sub { font-size: 0.72rem; color: var(--text-muted); font-weight: 600; }
@@ -65,12 +67,11 @@
 
         .main-wrapper { margin-left: var(--sidebar-width); padding: 2rem; }
 
-        /* Tarjetas de Resumen */
         .summary-card {
             background: #fff;
             border: 1px solid var(--color-nude);
             border-radius: 20px;
-            padding: 1.5rem;
+            padding: 1.35rem;
             transition: var(--transition-smooth);
             position: relative;
             overflow: hidden;
@@ -82,11 +83,11 @@
             border-color: var(--text-dark);
         }
         .summary-icon {
-            width: 48px; height: 48px; border-radius: 14px;
-            display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+            width: 44px; height: 44px; border-radius: 14px;
+            display: flex; align-items: center; justify-content: center; font-size: 1.25rem;
+            flex-shrink: 0;
         }
 
-        /* Panel de Denominaciones */
         .denominacion-row {
             display: flex; align-items: center; justify-content: space-between;
             padding: 8px 0; border-bottom: 1px dashed var(--color-nude);
@@ -98,8 +99,13 @@
         }
         .denominacion-row input:focus { border-color: var(--text-dark); outline: none; box-shadow: 0 0 0 2px rgba(42,38,33,0.1); }
 
-        .form-control { border-radius: 12px; padding: 12px 16px; border-color: var(--color-nude); transition: var(--transition-smooth); }
-        .form-control:focus { border-color: var(--text-dark); box-shadow: 0 0 0 3px rgba(42,38,33,0.08); }
+        .form-control, .form-select { border-radius: 12px; padding: 12px 16px; border-color: var(--color-nude); transition: var(--transition-smooth); }
+        .form-control:focus, .form-select:focus { border-color: var(--text-dark); box-shadow: 0 0 0 3px rgba(42,38,33,0.08); }
+
+        @media (max-width: 991px) {
+            .sidebar { position: static; width: 100%; height: auto; }
+            .main-wrapper { margin-left: 0; padding: 1.25rem; }
+        }
     </style>
 </head>
 <body>
@@ -107,27 +113,55 @@
 <aside class="sidebar">
     <div class="sidebar-scrollable">
         <div class="brand-header">
-            <div class="brand-avatar"><i class="fa-solid fa-concierge-bell"></i></div>
+            <div class="brand-avatar">
+                <i class="fa-solid fa-concierge-bell"></i>
+            </div>
             <div>
                 <h2 class="brand-title">SazónTrack</h2>
-                <span class="brand-sub">Punto de Venta</span>
+                <span class="brand-sub">Panel de Control</span>
             </div>
         </div>
+
         <nav class="sidebar-nav">
             <div class="nav-category">Principal</div>
             <a href="index.html" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
             <a href="caja.html" class="nav-link"><i class="fa-solid fa-cash-register"></i> Caja POS</a>
-            <a href="turno.html" class="nav-link active"><i class="fa-solid fa-vault"></i> Turnos y Cortes</a>
             <a href="mesas.html" class="nav-link"><i class="fa-solid fa-utensils"></i> Mapa Mesas</a>
+            <a href="reservas.html" class="nav-link"><i class="fa-solid fa-calendar-check"></i> Reservaciones</a>
+            <a href="kds_cocina.html" class="nav-link"><i class="fa-solid fa-fire-burner"></i> KDS Cocina</a>
+            <a href="kds_barra.html" class="nav-link"><i class="fa-solid fa-martini-glass-citrus"></i> KDS Barra</a>
 
             <div class="nav-category">Recursos Humanos</div>
-            <a href="asistencia.html" class="nav-link"><i class="fa-solid fa-clock"></i> Reloj Checador</a>
+            <a href="asistencia.html" target="_blank" class="nav-link">
+                <i class="fa-solid fa-clock"></i> Reloj Checador <i class="fa-solid fa-arrow-up-right-from-square ms-auto opacity-50" style="font-size: 0.7rem;"></i>
+            </a>
+            <a href="reporte_asistencia.html" class="nav-link"><i class="fa-solid fa-clipboard-user"></i> Control de Nómina</a>
+
+            <div class="nav-category">Administración (CRUDs)</div>
             <a href="empleados.html" class="nav-link"><i class="fa-solid fa-users"></i> Empleados</a>
-            
-            <div class="nav-category">Monitores KDS</div>
-            <a href="kds_cocina.html" class="nav-link"><i class="fa-solid fa-fire-burner"></i> KDS Cocina</a>
-            <a href="kds_barra.html" class="nav-link"><i class="fa-solid fa-martini-glass"></i> KDS Barra</a>
+            <a href="productos.html" class="nav-link"><i class="fa-solid fa-burger"></i> Menú</a>
+            <a href="recetas.html" class="nav-link"><i class="fa-solid fa-file-invoice-dollar"></i> Recetas</a>
+            <a href="inventario.html" class="nav-link"><i class="fa-solid fa-boxes-stacked"></i> Insumos e Inventario</a>
+            <a href="modificadores.html" class="nav-link"><i class="fa-solid fa-code-branch"></i> Modificadores</a>
+            <a href="historial_comandas.html" class="nav-link"><i class="fa-solid fa-receipt"></i> Histórico Comandas</a>
+            <a href="turno.html" class="nav-link active"><i class="fa-solid fa-vault"></i> Turnos y Cortes</a>
+            <a href="reporte_ventas.html" class="nav-link"><i class="fa-solid fa-chart-line"></i> Reporte de Ventas</a>
         </nav>
+    </div>
+
+    <div class="sidebar-footer pt-3 border-top border-secondary-subtle">
+        <div class="d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+                <i class="fa-solid fa-user-circle fa-2x text-secondary"></i>
+                <div class="lh-1">
+                    <div id="sessionUserName" class="fw-bold small">Cargando...</div>
+                    <small id="sessionUserRole" class="text-muted" style="font-size: 0.75rem;"></small>
+                </div>
+            </div>
+            <button type="button" onclick="cerrarSesion()" class="btn btn-sm text-danger" title="Cerrar Sesión">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </button>
+        </div>
     </div>
 </aside>
 
@@ -137,9 +171,7 @@
             <h4 class="fw-800 m-0"><i class="fa-solid fa-vault me-2 text-dark"></i>Gestión de Caja y Turnos</h4>
             <small class="text-muted fw-semibold" id="statusTurnoHeader">Verificando estado...</small>
         </div>
-        <div id="btnContainerTurno">
-            <!-- Botones dinámicos (Ir a Cobrar) -->
-        </div>
+        <div id="btnContainerTurno" class="d-flex gap-2"></div>
     </div>
 
     <!-- VISTA: TURNO CERRADO (Abrir Turno) -->
@@ -155,9 +187,11 @@
                     
                     <div class="text-start mb-4">
                         <label class="fw-bold small text-muted mb-2">Fondo de Caja Inicial ($)</label>
-                        <input type="number" id="inputFondoInicial" class="form-control form-control-lg fw-bold fs-4 text-center" placeholder="0.00" value="0">
+                        <input type="number" step="0.01" min="0" id="inputFondoInicial" class="form-control form-control-lg fw-bold fs-4 text-center" placeholder="0.00" value="0">
                     </div>
-                    <button class="btn btn-dark w-100 rounded-pill py-3 fw-bold shadow-sm" onclick="abrirTurno()"><i class="fa-solid fa-lock-open me-2"></i> ABRIR TURNO DE CAJA</button>
+                    <button type="button" class="btn btn-dark w-100 rounded-pill py-3 fw-bold shadow-sm" onclick="abrirTurno()">
+                        <i class="fa-solid fa-lock-open me-2"></i> ABRIR TURNO DE CAJA
+                    </button>
                 </div>
             </div>
         </div>
@@ -165,10 +199,10 @@
 
     <!-- VISTA: TURNO ABIERTO (Resumen y Cortes) -->
     <div id="vistaTurnoAbierto" class="d-none">
-        <div class="row g-4 mb-4">
-            <div class="col-md-3">
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl">
                 <div class="summary-card">
-                    <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div class="d-flex justify-content-between align-items-start">
                         <div>
                             <small class="text-muted fw-bold">Fondo Inicial</small>
                             <h3 class="fw-800 m-0 mt-1" id="lblFondo">$0.00</h3>
@@ -177,9 +211,9 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-3">
+            <div class="col-sm-6 col-xl">
                 <div class="summary-card">
-                    <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div class="d-flex justify-content-between align-items-start">
                         <div>
                             <small class="text-muted fw-bold">Ventas Efectivo</small>
                             <h3 class="fw-800 m-0 mt-1 text-success" id="lblVentasEfe">$0.00</h3>
@@ -188,9 +222,20 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-3">
+            <div class="col-sm-6 col-xl">
                 <div class="summary-card">
-                    <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <small class="text-muted fw-bold">Ventas Transferencia</small>
+                            <h3 class="fw-800 m-0 mt-1 text-primary" id="lblVentasTrans">$0.00</h3>
+                        </div>
+                        <div class="summary-icon bg-primary-subtle text-primary"><i class="fa-solid fa-building-columns"></i></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl">
+                <div class="summary-card">
+                    <div class="d-flex justify-content-between align-items-start">
                         <div>
                             <small class="text-muted fw-bold">Entradas / Salidas</small>
                             <h3 class="fw-800 m-0 mt-1 text-danger" id="lblMovimientos">$0.00</h3>
@@ -199,9 +244,9 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-3">
+            <div class="col-sm-6 col-xl">
                 <div class="summary-card bg-dark text-white border-dark">
-                    <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div class="d-flex justify-content-between align-items-start">
                         <div>
                             <small class="text-white-50 fw-bold">Efectivo en Cajón (Esperado)</small>
                             <h3 class="fw-800 m-0 mt-1 text-white" id="lblEsperado">$0.00</h3>
@@ -213,10 +258,15 @@
         </div>
 
         <div class="row g-4">
-            <!-- Arqueo de Caja (Denominaciones) -->
+            <!-- Arqueo de Caja -->
             <div class="col-lg-6">
                 <div class="bg-white border rounded-4 p-4 shadow-sm h-100">
-                    <h5 class="fw-800 mb-4 border-bottom pb-2"><i class="fa-solid fa-coins me-2"></i>Arqueo de Caja (Conteo de Efectivo)</h5>
+                    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+                        <h5 class="fw-800 m-0"><i class="fa-solid fa-coins me-2"></i>Arqueo de Caja (Conteo de Efectivo)</h5>
+                        <button type="button" class="btn btn-sm btn-outline-dark rounded-pill fw-bold px-3" onclick="limpiarDenominaciones()">
+                            <i class="fa-solid fa-eraser me-1"></i> Limpiar
+                        </button>
+                    </div>
                     
                     <div class="row g-4">
                         <div class="col-6">
@@ -250,8 +300,14 @@
             <div class="col-lg-6">
                 <div class="bg-white border rounded-4 p-4 shadow-sm h-100 d-flex flex-column justify-content-between">
                     <div>
-                        <h5 class="fw-800 mb-4 border-bottom pb-2"><i class="fa-solid fa-file-invoice-dollar me-2"></i>Diferencia y Cortes</h5>
+                        <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+                            <h5 class="fw-800 m-0"><i class="fa-solid fa-file-invoice-dollar me-2"></i>Diferencia y Cortes</h5>
+                        </div>
                         
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-bold text-muted">Ventas por Transferencia:</span>
+                            <span class="fw-bold fs-6 text-primary" id="lblTransResumen">$0.00</span>
+                        </div>
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <span class="fw-bold text-muted">Efectivo Esperado en Sistema:</span>
                             <span class="fw-bold fs-5" id="lblEsperadoResumen">$0.00</span>
@@ -272,12 +328,65 @@
                     </div>
 
                     <div class="d-flex gap-2 mt-4">
-                        <button class="btn btn-outline-dark fw-bold w-50 py-3 rounded-3 shadow-sm transition-all" onclick="imprimirCorteX()">
+                        <button type="button" class="btn btn-outline-dark fw-bold w-50 py-3 rounded-3 shadow-sm transition-all" onclick="imprimirCorteX()">
                             <i class="fa-solid fa-print me-2"></i> Imprimir Corte X
                         </button>
-                        <button class="btn btn-danger fw-bold w-50 py-3 rounded-3 shadow-sm transition-all" onclick="cerrarTurnoZ()">
+                        <button type="button" class="btn btn-danger fw-bold w-50 py-3 rounded-3 shadow-sm transition-all" onclick="cerrarTurnoZ()">
                             <i class="fa-solid fa-lock me-2"></i> Cerrar Turno (Z)
                         </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Retiros y Entradas de Efectivo del Turno -->
+        <div class="row g-4 mt-1">
+            <div class="col-12">
+                <div class="bg-white border rounded-4 p-4 shadow-sm">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 border-bottom pb-2 gap-2">
+                        <h5 class="fw-800 m-0"><i class="fa-solid fa-money-bill-transfer me-2"></i>Retiros y Entradas de Efectivo</h5>
+                        <small class="text-muted">Cada retiro resta automáticamente del Efectivo Esperado y genera vale</small>
+                    </div>
+
+                    <div class="row g-3 align-items-end mb-4">
+                        <div class="col-md-3">
+                            <label class="fw-bold small text-muted mb-1">Tipo de Movimiento</label>
+                            <select id="selectTipoMovimiento" class="form-select fw-bold">
+                                <option value="SALIDA">Retiro de Efectivo (-)</option>
+                                <option value="ENTRADA">Entrada de Efectivo (+)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="fw-bold small text-muted mb-1">Monto ($)</label>
+                            <input type="number" step="0.01" min="0.50" id="inputMontoMovimiento" class="form-control fw-bold" placeholder="0.00">
+                        </div>
+                        <div class="col-md-5">
+                            <label class="fw-bold small text-muted mb-1">Concepto / Motivo del Retiro</label>
+                            <input type="text" id="inputConceptoMovimiento" class="form-control" placeholder="Ej. Compra de hielo, pago a proveedor, retiro parcial...">
+                        </div>
+                        <div class="col-md-2">
+                            <button type="button" class="btn btn-dark w-100 fw-bold rounded-3" style="padding:12px;" onclick="registrarMovimientoTurno()">
+                                <i class="fa-solid fa-plus me-1"></i> Registrar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Folio</th>
+                                    <th>Hora</th>
+                                    <th>Tipo</th>
+                                    <th>Concepto</th>
+                                    <th class="text-end">Monto</th>
+                                    <th class="text-center">Vale</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaMovimientosTurno">
+                                <tr><td colspan="6" class="text-center text-muted py-3">Sin retiros ni entradas en este turno.</td></tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -292,8 +401,33 @@
     let totalContado = 0;
 
     document.addEventListener('DOMContentLoaded', () => {
+        cargarDatosSesion();
         verificarTurnoActivo();
     });
+
+    function cargarDatosSesion() {
+        try {
+            const raw = localStorage.getItem('sazontrack_session') || localStorage.getItem('usuario') || localStorage.getItem('sesion');
+            if (!raw) {
+                document.getElementById('sessionUserName').textContent = 'Usuario';
+                document.getElementById('sessionUserRole').textContent = 'ADMINISTRADOR';
+                return;
+            }
+            const parsed = JSON.parse(raw);
+            const u = parsed.usuario || parsed.user || parsed;
+            document.getElementById('sessionUserName').textContent = u.nombre || u.usuario || 'Usuario';
+            document.getElementById('sessionUserRole').textContent = (u.rol || u.puesto || 'ADMINISTRADOR').toString().toUpperCase();
+        } catch (_) {
+            document.getElementById('sessionUserName').textContent = 'Usuario';
+        }
+    }
+
+    function cerrarSesion() {
+        localStorage.removeItem('sazontrack_session');
+        localStorage.removeItem('usuario');
+        localStorage.removeItem('sesion');
+        window.location.href = 'login.html';
+    }
 
     async function verificarTurnoActivo() {
         try {
@@ -307,25 +441,37 @@
                 const vistaCerrar = document.getElementById('vistaTurnoAbierto');
                 const btnContainer = document.getElementById('btnContainerTurno');
 
-                if (data.turno_abierto) {
-                    turnoActual = data.turno;
-                    efectivoEsperado = parseFloat(data.efectivo_esperado || 0);
+                const turnoObj = data.turno_abierto ? data.turno : (data.turno || null);
+
+                if (data.turno_abierto && turnoObj) {
+                    turnoActual = turnoObj;
+                    const fondoInicial = parseFloat(
+                        data.fondo_inicial ?? turnoObj.monto_inicial ?? turnoObj.fondo_inicial ?? 0
+                    ) || 0;
+                    const ventasEfe = parseFloat(data.ventas_efectivo ?? turnoObj.total_efectivo ?? 0) || 0;
+                    const ventasTrans = parseFloat(data.ventas_transferencia ?? turnoObj.total_transferencia ?? 0) || 0;
+                    const movsNeto = (parseFloat(data.entradas || 0) || 0) - (parseFloat(data.salidas || 0) || 0);
+
+                    efectivoEsperado = data.efectivo_esperado !== undefined
+                        ? (parseFloat(data.efectivo_esperado) || 0)
+                        : (fondoInicial + ventasEfe + movsNeto);
                     
-                    header.innerHTML = `<span class="text-success fw-bold"><i class="fa-solid fa-circle-check me-1"></i>Turno #${turnoActual.id_turno} Abierto</span> — Apertura:${turnoActual.fecha_apertura}`;
+                    header.innerHTML = `<span class="text-success fw-bold"><i class="fa-solid fa-circle-check me-1"></i>Turno #${turnoActual.id_turno} Abierto</span> — Apertura: ${turnoActual.fecha_apertura || turnoActual.fecha_inicio || ''}`;
                     btnContainer.innerHTML = `<a href="caja.html" class="btn btn-dark rounded-pill fw-bold btn-sm px-3 shadow-sm"><i class="fa-solid fa-cash-register me-1"></i> Ir a Cobrar</a>`;
                     
-                    // Llenar datos de las tarjetas de resumen
-                    document.getElementById('lblFondo').innerText = `$${parseFloat(turnoActual.monto_inicial).toFixed(2)}`;
-                    document.getElementById('lblVentasEfe').innerText = `$${parseFloat(data.ventas_efectivo || 0).toFixed(2)}`;
-                    
-                    const movsNeto = parseFloat(data.entradas || 0) - parseFloat(data.salidas || 0);
+                    document.getElementById('lblFondo').innerText = `$${fondoInicial.toFixed(2)}`;
+                    document.getElementById('lblVentasEfe').innerText = `$${ventasEfe.toFixed(2)}`;
+                    document.getElementById('lblVentasTrans').innerText = `$${ventasTrans.toFixed(2)}`;
+                    document.getElementById('lblTransResumen').innerText = `$${ventasTrans.toFixed(2)}`;
                     document.getElementById('lblMovimientos').innerText = `${movsNeto >= 0 ? '+' : ''}$${movsNeto.toFixed(2)}`;
                     document.getElementById('lblEsperado').innerText = `$${efectivoEsperado.toFixed(2)}`;
                     document.getElementById('lblEsperadoResumen').innerText = `$${efectivoEsperado.toFixed(2)}`;
+
+                    renderizarMovimientosTurno(data.movimientos || []);
                     
                     vistaAbrir.classList.add('d-none');
                     vistaCerrar.classList.remove('d-none');
-                    calcularArqueo(); // Inicializar diferencias a cero
+                    calcularArqueo();
                 } else {
                     header.innerHTML = `<span class="text-danger fw-bold"><i class="fa-solid fa-lock me-1"></i>Caja Cerrada</span>`;
                     btnContainer.innerHTML = ``;
@@ -341,19 +487,89 @@
         }
     }
 
-    async function abrirTurno() {
-        const fondo = document.getElementById('inputFondoInicial').value;
-        if(fondo === '') return alert("Ingresa un fondo inicial válido.");
+    function renderizarMovimientosTurno(lista) {
+        const tbody = document.getElementById('tablaMovimientosTurno');
+        if (!tbody) return;
+
+        if (!lista || lista.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">Sin retiros ni entradas en este turno.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = lista.map(m => {
+            const esSalida = (m.tipo || '').toUpperCase() === 'SALIDA';
+            const badge = esSalida
+                ? '<span class="badge bg-danger-subtle text-danger">Retiro (-)</span>'
+                : '<span class="badge bg-success-subtle text-success">Entrada (+)</span>';
+            const signo = esSalida ? '-' : '+';
+            const claseMonto = esSalida ? 'text-danger' : 'text-success';
+
+            return `
+                <tr>
+                    <td class="fw-bold">#${m.id_movimiento}</td>
+                    <td class="small text-muted">${m.fecha_hora || m.hora || ''}</td>
+                    <td>${badge}</td>
+                    <td>${m.concepto}</td>
+                    <td class="text-end fw-bold ${claseMonto}">${signo}$${parseFloat(m.monto).toFixed(2)}</td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-sm btn-outline-dark rounded-pill" title="Imprimir vale" onclick="window.open('api/caja/imprimir_movimiento.php?id=${m.id_movimiento}', '_blank', 'width=380,height=520')">
+                            <i class="fa-solid fa-print"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    async function registrarMovimientoTurno() {
+        const tipo = document.getElementById('selectTipoMovimiento').value;
+        const monto = parseFloat(document.getElementById('inputMontoMovimiento').value || 0);
+        const concepto = document.getElementById('inputConceptoMovimiento').value.trim();
+
+        if (monto <= 0) {
+            alert("Ingresa un monto válido mayor a $0.00.");
+            return;
+        }
+        if (!concepto) {
+            alert("Escribe el motivo o concepto del movimiento.");
+            return;
+        }
 
         try {
-            const payload = { accion: 'abrir', monto_inicial: fondo };
+            const resp = await fetch('api/caja/movimientos.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ tipo, monto, concepto })
+            });
+            const res = await resp.json();
+
+            if (res.status === 'success') {
+                document.getElementById('inputMontoMovimiento').value = '';
+                document.getElementById('inputConceptoMovimiento').value = '';
+                if (res.id_movimiento && confirm(res.message + "\n\n¿Deseas imprimir el vale firmado?")) {
+                    window.open(`api/caja/imprimir_movimiento.php?id=${res.id_movimiento}`, '_blank', 'width=380,height=520');
+                }
+                verificarTurnoActivo();
+            } else {
+                alert("Aviso: " + (res.message || "No se pudo registrar el movimiento."));
+            }
+        } catch (e) {
+            alert("Error de conexión al registrar el movimiento.");
+        }
+    }
+
+    async function abrirTurno() {
+        const fondo = parseFloat(document.getElementById('inputFondoInicial').value || 0);
+        if (isNaN(fondo) || fondo < 0) return alert("Ingresa un fondo inicial válido.");
+
+        try {
+            const payload = { accion: 'abrir', monto_inicial: fondo, fondo_inicial: fondo };
             const resp = await fetch('api/caja/corte_caja.php', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
             
-            // Leemos texto primero para atrapar errores de PHP
             const textData = await resp.text(); 
             
             try {
@@ -375,6 +591,11 @@
         }
     }
 
+    function limpiarDenominaciones() {
+        document.querySelectorAll('.denominacion').forEach(i => i.value = '');
+        calcularArqueo();
+    }
+
     function calcularArqueo() {
         totalContado = 0;
         document.querySelectorAll('.denominacion').forEach(input => {
@@ -392,7 +613,7 @@
 
         lblDif.innerText = `$${Math.abs(diferencia).toFixed(2)}`;
         
-        if (diferencia === 0) {
+        if (Math.abs(diferencia) < 0.005) {
             panel.className = "d-flex justify-content-between align-items-center p-3 rounded-3 bg-success-subtle text-success border border-success-subtle";
             lblDif.innerText = "CUADRE EXACTO";
         } else if (diferencia > 0) {
@@ -405,7 +626,7 @@
     }
 
     function imprimirCorteX() {
-        if(!turnoActual) return;
+        if (!turnoActual) return;
         window.open(`api/caja/imprimir_corte.php?id_turno=${turnoActual.id_turno}&tipo=X`, '_blank', 'width=400,height=650');
     }
 
@@ -413,10 +634,10 @@
         if(!turnoActual) return;
         
         const diferencia = totalContado - efectivoEsperado;
-        if(diferencia < 0) {
+        if(diferencia < -0.005) {
             if(!confirm(`Atención: Tienes un FALTANTE de $${Math.abs(diferencia).toFixed(2)}.\n¿Estás seguro de cerrar la caja así?`)) return;
-        } else if (diferencia > 0) {
-            if(!confirm(`Atención: Tienes un SOBRANTE de $${Math.abs(diferencia).toFixed(2)}.\n¿Deseas continuar?`)) return;
+        } else if (diferencia > 0.005) {
+            if(!confirm(`Atención: Tienes un SOBRANTE de $${diferencia.toFixed(2)}.\n¿Deseas continuar?`)) return;
         } else {
             if(!confirm("Caja cuadrada perfectamente. ¿Deseas cerrar el turno definitivamente?")) return;
         }
@@ -428,6 +649,7 @@
                 accion: 'cerrar', 
                 id_turno: turnoActual.id_turno,
                 monto_final: totalContado,
+                efectivo_declarado: totalContado,
                 diferencia: diferencia,
                 observaciones: notas
             };
@@ -444,7 +666,7 @@
                 const res = JSON.parse(textData);
                 if(res.status === 'success') {
                     window.open(`api/caja/imprimir_corte.php?id_turno=${turnoActual.id_turno}&tipo=Z`, '_blank', 'width=400,height=650');
-                    document.querySelectorAll('.denominacion').forEach(i => i.value = '');
+                    limpiarDenominaciones();
                     document.getElementById('txtObservaciones').value = '';
                     verificarTurnoActivo();
                 } else {
@@ -458,7 +680,6 @@
             alert("No se pudo procesar el cierre Z.");
         }
     }
-</script>
 </script>
 </body>
 </html>

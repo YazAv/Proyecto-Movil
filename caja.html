@@ -541,10 +541,10 @@
                     <div class="row g-2 mb-1">
                         <div class="col-6">
                             <label class="small fw-bold text-muted" style="font-size: 0.7rem;">Método de Pago</label>
-                            <select id="selectMetodoPago" class="form-select form-select-sm fw-bold">
-                                <option value="Efectivo">💵 Efectivo</option>
-                                <option value="Tarjeta">💳 Tarjeta</option>
-                                <option value="Transferencia">🏦 Transferencia</option>
+                           <select id="metodoPago" class="form-select fw-bold" onchange="actualizarCambio()">
+                                <option value="Efectivo">Efectivo</option>
+                                <option value="Tarjeta">Tarjeta</option>
+                                <option value="Transferencia">Transferencia</option>
                             </select>
                         </div>
                         <div class="col-6">
@@ -1212,61 +1212,77 @@
                 Swal.fire('Error', 'Error de conexión con crear_comanda.php', 'error');
             }
         }
+// COBRAR Y CERRAR CUENTA
+async function cobrarEImprimir() {
+    if (carrito.length === 0) {
+        Swal.fire('Orden vacía', 'Agrega productos para cobrar.', 'warning');
+        return;
+    }
+    const subtotal = carrito.reduce((acc, i) => acc + (i.precio * i.cantidad), 0);
+    const descuento = parseFloat(document.getElementById('inputDescuento').value) || 0;
+    const base = Math.max(0, subtotal - descuento);
+    const propina = base * (propinaPct / 100);
+    const total = base + propina;
 
-        // COBRAR Y CERRAR CUENTA
-        async function cobrarEImprimir() {
-            if (carrito.length === 0) {
-                Swal.fire('Orden vacía', 'Agrega productos para cobrar.', 'warning');
-                return;
-            }
-            const subtotal = carrito.reduce((acc, i) => acc + (i.precio * i.cantidad), 0);
-            const descuento = parseFloat(document.getElementById('inputDescuento').value) || 0;
-            const base = Math.max(0, subtotal - descuento);
-            const propina = base * (propinaPct / 100);
-            const total = base + propina;
-            const metodo = document.getElementById('selectMetodoPago').value;
-            const recibido = parseFloat(document.getElementById('inputMontoRecibido').value) || total;
-            const cambio = Math.max(0, recibido - total);
-            const idMesa = document.getElementById('selectMesaCaja').value || null;
-            const session = JSON.parse(localStorage.getItem("sazontrack_session") || "{}");
+    const selMetodo = document.getElementById('selectMetodoPago');
+    const rawMetodo = (selMetodo?.value || selMetodo?.options[selMetodo.selectedIndex]?.text || 'Efectivo').trim();
+    let metodo = 'Efectivo';
+    if (/trans/i.test(rawMetodo)) metodo = 'Transferencia';
+    else if (/tarj|cred|deb/i.test(rawMetodo)) metodo = 'Tarjeta';
 
-            if (metodo === 'Efectivo' && recibido < total) {
-                Swal.fire('Monto insuficiente', 'El monto recibido es menor al total a cobrar.', 'warning');
-                return;
-            }
+    const recibidoInput = parseFloat(document.getElementById('inputMontoRecibido').value) || 0;
+    const recibido = (metodo === 'Efectivo') ? (recibidoInput || total) : total;
+    const cambio = (metodo === 'Efectivo') ? Math.max(0, recibido - total) : 0;
+    const idMesa = document.getElementById('selectMesaCaja').value || null;
+    const session = JSON.parse(localStorage.getItem("sazontrack_session") || "{}");
 
-            try {
-                const res = await fetch('api/caja/procesar_pago.php', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        id_orden: ordenActivaId,
-                        id_mesa: idMesa,
-                        id_usuario: session.id_usuario || session.id || 1,
-                        subtotal: subtotal,
-                        descuento: descuento,
-                        propina: propina,
-                        total: total,
-                        metodo_pago: metodo,
-                        monto_pagado: recibido,
-                        cambio: cambio,
-                        productos: carrito
-                    })
-                });
-                const json = await res.json();
-                if (json.status === 'success' || json.ok) {
-                    const idFinal = json.id_orden || ordenActivaId;
-                    if (idFinal) window.open(`api/caja/generar_ticket.php?id_orden=${idFinal}&id=${idFinal}`, '_blank');
-                    Swal.fire({ icon: 'success', title: '¡Cobro exitoso!', text: `Cambio: $${cambio.toFixed(2)}`, timer: 1600, showConfirmButton: false });
-                    limpiarOrden();
-                    await Promise.all([cargarMesas(), cargarCuentasAbiertas()]);
-                } else {
-                    Swal.fire('Error', json.message || 'No se pudo procesar el cobro', 'error');
-                }
-            } catch (e) {
-                Swal.fire('Error', 'Error de conexión con procesar_pago.php', 'error');
-            }
+    if (metodo === 'Efectivo' && recibidoInput > 0 && recibidoInput < total) {
+        Swal.fire('Monto insuficiente', 'El monto recibido es menor al total a cobrar.', 'warning');
+        return;
+    }
+
+    try {
+        const res = await fetch('api/caja/procesar_pago.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                id_orden: ordenActivaId,
+                id_mesa: idMesa,
+                id_usuario: session.id_usuario || session.id || 1,
+                subtotal: subtotal,
+                descuento: descuento,
+                propina: propina,
+                total: total,
+                metodo_pago: metodo,
+                metodo: metodo,
+                monto_recibido: recibido,
+                monto_pagado: recibido,
+                cambio: cambio,
+                productos: carrito
+            })
+        });
+        const json = await res.json();
+        if (json.status === 'success' || json.ok) {
+            const idFinal = json.id_orden || ordenActivaId;
+            if (idFinal) window.open(`api/caja/generar_ticket.php?id_orden=${idFinal}&id=${idFinal}`, '_blank');
+            Swal.fire({
+                icon: 'success',
+                title: '¡Cobro exitoso!',
+                text: metodo === 'Efectivo' ? `Cambio: $${cambio.toFixed(2)}` : `Pagado con ${metodo}`,
+                timer: 1600,
+                showConfirmButton: false
+            });
+            limpiarOrden();
+            if (selMetodo) selMetodo.value = 'Efectivo';
+            await Promise.all([cargarMesas(), cargarCuentasAbiertas()]);
+        } else {
+            Swal.fire('Error', json.message || 'No se pudo procesar el cobro', 'error');
         }
+    } catch (e) {
+        Swal.fire('Error', 'Error de conexión con procesar_pago.php', 'error');
+    }
+}
+
     </script>
     </script>
 </body>

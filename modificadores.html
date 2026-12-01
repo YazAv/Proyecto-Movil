@@ -24,15 +24,16 @@
         body { background-color: var(--bg-ivory); color: var(--text-dark); font-family: 'Plus Jakarta Sans', sans-serif; margin: 0; min-height: 100vh; }
 
         /* === Sidebar === */
-        .sidebar { width: var(--sidebar-width); background: var(--bg-offwhite); border-right: 1px solid var(--color-nude); height: 100vh; position: fixed; top: 0; left: 0; display: flex; flex-direction: column; padding: 1.4rem 1rem; z-index: 100; }
+        .sidebar { width: var(--sidebar-width); background: var(--bg-offwhite); border-right: 1px solid var(--color-nude); height: 100vh; position: fixed; top: 0; left: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 1.4rem 1rem; z-index: 100; }
+        .sidebar-scrollable { overflow-y: auto; flex: 1; padding-right: 4px; }
         .brand-header { display: flex; align-items: center; gap: 12px; padding-bottom: 1.2rem; border-bottom: 1px solid var(--color-nude); margin-bottom: 1rem; }
-        .brand-avatar { width: 42px; height: 42px; background: var(--text-dark); color: var(--bg-offwhite); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .brand-avatar { width: 42px; height: 42px; background: var(--text-dark); color: var(--bg-offwhite); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .brand-title { font-family: 'Italianno', cursive; font-size: 2.1rem; margin: 0; line-height: 0.8; }
         .brand-sub { font-size: 0.72rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
-        .sidebar-nav .nav-link { color: var(--text-muted); font-weight: 600; font-size: 0.88rem; padding: 12px 16px; border-radius: 12px; display: flex; align-items: center; gap: 12px; margin-bottom: 6px; text-decoration: none; transition: var(--transition-smooth); }
+        .sidebar-nav .nav-link { color: var(--text-muted); font-weight: 600; font-size: 0.88rem; padding: 11px 14px; border-radius: 12px; display: flex; align-items: center; gap: 12px; margin-bottom: 4px; text-decoration: none; transition: var(--transition-smooth); }
         .sidebar-nav .nav-link:hover { background: rgba(227, 219, 204, 0.4); color: var(--text-dark); transform: translateX(4px); }
         .sidebar-nav .nav-link.active { background: var(--text-dark); color: var(--bg-offwhite); box-shadow: 0 6px 16px rgba(42,38,33,0.2); }
-        .nav-category { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-muted); font-weight: 800; margin: 1.5rem 0 0.5rem 0.8rem; }
+        .nav-category { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-muted); font-weight: 800; margin: 1.2rem 0 0.5rem 0.8rem; }
 
         .main-wrapper { margin-left: var(--sidebar-width); padding: 2.5rem; }
 
@@ -64,22 +65,55 @@
 <aside class="sidebar">
     <div class="sidebar-scrollable">
         <div class="brand-header">
-            <div class="brand-avatar"><i class="fa-solid fa-calculator"></i></div>
+            <div class="brand-avatar">
+                <i class="fa-solid fa-concierge-bell"></i>
+            </div>
             <div>
                 <h2 class="brand-title">SazónTrack</h2>
-                <span class="brand-sub">Admin POS</span>
+                <span class="brand-sub">Panel de Control</span>
             </div>
         </div>
-        <nav class="sidebar-nav">
-            <div class="nav-category">Almacén y Menú</div>
-            <a href="inventario.html" class="nav-link"><i class="fa-solid fa-boxes-stacked"></i> Inventario</a>
-            <a href="recetas.html" class="nav-link"><i class="fa-solid fa-book-open"></i> Escandallos</a>
-            <a href="modificadores.html" class="nav-link active"><i class="fa-solid fa-code-branch"></i> Modificadores</a>
 
-            <div class="nav-category">Operación</div>
+        <nav class="sidebar-nav">
+            <div class="nav-category">Principal</div>
             <a href="index.html" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
             <a href="caja.html" class="nav-link"><i class="fa-solid fa-cash-register"></i> Caja POS</a>
+            <a href="mesas.html" class="nav-link"><i class="fa-solid fa-utensils"></i> Mapa Mesas</a>
+            <a href="reservas.html" class="nav-link"><i class="fa-solid fa-calendar-check"></i> Reservaciones</a>
+            <a href="kds_cocina.html" class="nav-link"><i class="fa-solid fa-fire-burner"></i> KDS Cocina</a>
+            <a href="kds_barra.html" class="nav-link"><i class="fa-solid fa-martini-glass-citrus"></i> KDS Barra</a>
+
+            <div class="nav-category">Recursos Humanos</div>
+            <a href="asistencia.html" target="_blank" class="nav-link">
+                <i class="fa-solid fa-clock"></i> Reloj Checador <i class="fa-solid fa-arrow-up-right-from-square ms-auto opacity-50" style="font-size: 0.7rem;"></i>
+            </a>
+            <a href="reporte_asistencia.html" class="nav-link"><i class="fa-solid fa-clipboard-user"></i> Control de Nómina</a>
+
+            <div class="nav-category">Administración (CRUDs)</div>
+            <a href="empleados.html" class="nav-link"><i class="fa-solid fa-users"></i> Empleados</a>
+            <a href="productos.html" class="nav-link"><i class="fa-solid fa-burger"></i> Menú</a>
+            <a href="recetas.html" class="nav-link"><i class="fa-solid fa-file-invoice-dollar"></i> Recetas</a>
+            <a href="inventario.html" class="nav-link"><i class="fa-solid fa-boxes-stacked"></i> Insumos e Inventario</a>
+            <a href="modificadores.html" class="nav-link active"><i class="fa-solid fa-code-branch"></i> Modificadores</a>
+            <a href="historial_comandas.html" class="nav-link"><i class="fa-solid fa-receipt"></i> Histórico Comandas</a>
+            <a href="turno.html" class="nav-link"><i class="fa-solid fa-vault"></i> Turnos y Cortes</a>
+            <a href="reporte_ventas.html" class="nav-link"><i class="fa-solid fa-chart-line"></i> Reporte de Ventas</a>
         </nav>
+    </div>
+
+    <div class="pt-3 border-top border-secondary-subtle">
+        <div class="d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+                <i class="fa-solid fa-user-circle fa-2x text-secondary"></i>
+                <div class="lh-1">
+                    <div id="sessionUserName" class="fw-bold small">Cargando...</div>
+                    <small id="sessionUserRole" class="text-muted" style="font-size: 0.75rem;"></small>
+                </div>
+            </div>
+            <button onclick="cerrarSesion()" class="btn btn-sm text-danger" title="Cerrar Sesión">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </button>
+        </div>
     </div>
 </aside>
 
@@ -139,7 +173,23 @@
     const modalExtraInst = new bootstrap.Modal(document.getElementById('modalExtra'));
     let listaExtras = [];
 
-    document.addEventListener('DOMContentLoaded', cargarExtras);
+    document.addEventListener('DOMContentLoaded', () => {
+        cargarSesionSidebar();
+        cargarExtras();
+    });
+
+    function cargarSesionSidebar() {
+        const session = JSON.parse(localStorage.getItem('sazontrack_session') || '{}');
+        const elNombre = document.getElementById('sessionUserName');
+        const elRol = document.getElementById('sessionUserRole');
+        if (elNombre) elNombre.innerText = session.nombre || session.usuario || 'Usuario';
+        if (elRol) elRol.innerText = (session.rol || 'ADMINISTRADOR').toUpperCase();
+    }
+
+    function cerrarSesion() {
+        localStorage.removeItem('sazontrack_session');
+        window.location.href = 'login.html';
+    }
 
     async function cargarExtras() {
         const panel = document.getElementById('panelDetalle');
@@ -302,7 +352,6 @@
             alert('Error de comunicación al cancelar el extra.');
         }
     }
-</script>
 </script>
 </body>
 </html>
