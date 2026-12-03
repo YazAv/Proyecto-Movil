@@ -36,10 +36,8 @@ try {
         $idExtraido = intval($codigo);
     }
 
-    // Sincronizar QR vacío por seguridad
     $conn->exec("UPDATE empleados SET codigo_qr = 'EMP-' || id_empleado WHERE codigo_qr IS NULL OR codigo_qr = ''");
 
-    // BUSCAMOS SOLAMENTE EN LA TABLA EMPLEADOS (Evita cruces con tabla usuarios)
     $stmtEmp = $conn->prepare("
         SELECT id_empleado, nombre, apellido, puesto, salario_por_hora 
         FROM empleados 
@@ -68,14 +66,13 @@ try {
 
     $conn->beginTransaction();
 
-    // 1. Insertar en la tabla 'asistencias' usando ÚNICAMENTE el id_empleado
-   $stmtAsis = $conn->prepare("
+    // 3 placeholders (?) = 3 variables en execute()
+    $stmtAsis = $conn->prepare("
         INSERT INTO asistencias (usuario_id, id_empleado, tipo, fecha_hora, metodo, fecha, hora)
-        VALUES (?, ?, ?, CURRENT_TIMESTAMP, ?, CURRENT_DATE, CURRENT_TIME)
+        VALUES (NULL, ?, ?, CURRENT_TIMESTAMP, ?, CURRENT_DATE, CURRENT_TIME)
     ");
     $stmtAsis->execute([$id_empleado, $tipo, $metodo]);
 
-    // 2. Registro para Nómina (registros_asistencia)
     $horas_trabajadas = 0.00;
     if ($tipo === 'ENTRADA') {
         $stmtReg = $conn->prepare("
