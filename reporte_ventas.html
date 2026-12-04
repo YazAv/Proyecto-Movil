@@ -29,7 +29,6 @@
             min-height: 100vh;
         }
 
-        /* Sidebar Oficial SazónTrack */
         .sidebar {
             width: var(--sidebar-width);
             background: var(--bg-offwhite);
@@ -102,7 +101,6 @@
 
         .main-wrapper { margin-left: var(--sidebar-width); padding: 2rem; }
 
-        /* Tarjetas de Resumen */
         .summary-card {
             background: #fff;
             border: 1px solid var(--color-nude);
@@ -273,7 +271,7 @@
         </div>
     </div>
 
-    <!-- Filtros de Periodo y Empleado (Estilo Control de Nómina) -->
+    <!-- Filtros de Periodo y Empleado -->
     <div class="bg-white border rounded-4 p-4 shadow-sm mb-4 no-print">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <h6 class="fw-800 m-0 text-muted small text-uppercase">
@@ -477,6 +475,32 @@
         }
     }
 
+    function actualizarKPIsDesdeDatos(lista, kpisBackend = {}) {
+        const cobradas = lista.filter(r => {
+            const st = (r.estado || '').toUpperCase();
+            return st === 'PAGADA' || st === 'CERRADA' || st === 'CERRADO';
+        });
+
+        const ticketsCalculados = cobradas.length;
+        const ingresosCalculados = cobradas.reduce((acc, r) => acc + (parseFloat(r.total) || 0), 0);
+
+        const totalTickets = (parseInt(kpisBackend.total_tickets, 10) > 0)
+            ? parseInt(kpisBackend.total_tickets, 10)
+            : ticketsCalculados;
+
+        const ingresosTotales = (parseFloat(kpisBackend.ingresos_totales) > 0)
+            ? parseFloat(kpisBackend.ingresos_totales)
+            : ingresosCalculados;
+
+        const ticketPromedio = totalTickets > 0
+            ? (ingresosTotales / totalTickets)
+            : (parseFloat(kpisBackend.ticket_promedio) || 0);
+
+        document.getElementById('lblTotalTickets').innerText = totalTickets;
+        document.getElementById('lblTicketPromedio').innerText = `$${ticketPromedio.toFixed(2)}`;
+        document.getElementById('lblIngresosTotales').innerText = `$${ingresosTotales.toFixed(2)} MXN`;
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         inicializarSesionYMenu();
         modalEditarInstance = new bootstrap.Modal(document.getElementById('modalEditarVenta'));
@@ -510,13 +534,8 @@
                 throw new Error(resultado.message || 'Error al obtener las ventas');
             }
 
-            if (resultado.kpis) {
-                document.getElementById('lblTotalTickets').innerText = resultado.kpis.total_tickets || 0;
-                document.getElementById('lblTicketPromedio').innerText = `$${parseFloat(resultado.kpis.ticket_promedio || 0).toFixed(2)}`;
-                document.getElementById('lblIngresosTotales').innerText = `$${parseFloat(resultado.kpis.ingresos_totales || 0).toFixed(2)} MXN`;
-            }
-
             datosActuales = resultado.data || [];
+            actualizarKPIsDesdeDatos(datosActuales, resultado.kpis || {});
             renderizarTabla(datosActuales);
 
         } catch (error) {
@@ -556,6 +575,9 @@
                     <td class="fw-800 text-success">$${parseFloat(row.total || 0).toFixed(2)}</td>
                     <td><span class="badge ${badgeClass} fw-bold px-2 py-1">${estadoUpper}</span></td>
                     <td class="text-center no-print">
+                        <a href="api/caja/generar_ticket.php?id_orden=${row.id}&id=${row.id}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill px-2 fw-bold me-1" title="Ver Ticket PDF">
+                            <i class="fa-solid fa-file-pdf"></i>
+                        </a>
                         <button class="btn btn-sm btn-outline-dark rounded-pill px-3 fw-bold me-1" onclick="abrirModalEditar('${rowSafe}')" title="Editar Venta">
                             <i class="fa-solid fa-pen"></i> Editar
                         </button>

@@ -64,6 +64,10 @@ try {
     $id_empleado = intval($empleado['id_empleado']);
     $nombreCompleto = trim($empleado['nombre'] . ' ' . ($empleado['apellido'] !== '-' ? $empleado['apellido'] : ''));
 
+    // Sincronizar secuencias SERIAL en PostgreSQL para evitar error unique constraint (asistencias_pkey)
+    $conn->exec("SELECT setval(pg_get_serial_sequence('asistencias', 'id'), COALESCE((SELECT MAX(id) FROM asistencias), 0) + 1, false)");
+    $conn->exec("SELECT setval(pg_get_serial_sequence('registros_asistencia', 'id_asistencia'), COALESCE((SELECT MAX(id_asistencia) FROM registros_asistencia), 0) + 1, false)");
+
     $conn->beginTransaction();
 
     // 3 placeholders (?) = 3 variables en execute()

@@ -19,6 +19,29 @@ if (!isset($conn) && class_exists('Database')) $conn = (new Database())->getConn
 $estacion = strtolower(trim($_GET['estacion'] ?? 'todas')); // 'cocina', 'barra' o 'todas'
 
 try {
+    // Auto-ruteo con límite de palabra (\y): solo bebidas van a 'barra' y los alimentos regresan a 'cocina'
+    try {
+        $regexBebidas = "\\y(agua|aguas|refresco|refrescos|coca|pepsi|sprite|fanta|jugo|jugos|licuado|licuados|malteada|cafe|café|te|té|limonada|naranjada|cerveza|michelada|coctel|cóctel|margarita|mojito|piña colada|vino|mezcal|tequila|bebida|smoothie|frappe|frappé|chamoyada|horchata|jamaica|tamarindo)\\y";
+
+        $stmtBarra = $conn->prepare("
+            UPDATE public.orden_detalle od
+            SET estacion = 'barra'
+            FROM public.productos p
+            WHERE od.id_producto = p.id_producto
+              AND COALESCE(od.nombre_producto, p.nombre, '') ~* ?
+        ");
+        $stmtBarra->execute([$regexBebidas]);
+
+        $stmtCocina = $conn->prepare("
+            UPDATE public.orden_detalle od
+            SET estacion = 'cocina'
+            FROM public.productos p
+            WHERE od.id_producto = p.id_producto
+              AND NOT (COALESCE(od.nombre_producto, p.nombre, '') ~* ?)
+        ");
+        $stmtCocina->execute([$regexBebidas]);
+    } catch (Throwable $ignore) {}
+
     // 1. Buscar órdenes con platillos activos en public.orden_detalle
     $stmt = $conn->query("
         SELECT o.id_orden, 

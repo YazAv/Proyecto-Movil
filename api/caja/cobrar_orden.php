@@ -38,6 +38,7 @@ if (!in_array($metodo_pago, $metodos_validos)) {
 
 $db = new Database();
 $conn = $db->getConnection();
+$conn->exec("ALTER TABLE public.pagos ADD COLUMN IF NOT EXISTS monto numeric(10,2)");
 
 try {
     $conn->beginTransaction();

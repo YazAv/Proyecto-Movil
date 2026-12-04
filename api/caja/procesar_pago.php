@@ -40,6 +40,23 @@ try {
         throw new Exception("No se pudo conectar a la base de datos.");
     }
 
+    // Asegurar columnas en public.pagos
+    $conn->exec("ALTER TABLE public.pagos ADD COLUMN IF NOT EXISTS id_turno integer");
+    $conn->exec("ALTER TABLE public.pagos ADD COLUMN IF NOT EXISTS metodo_pago character varying(50)");
+    $conn->exec("ALTER TABLE public.pagos ADD COLUMN IF NOT EXISTS monto_pagado numeric(10,2)");
+    $conn->exec("ALTER TABLE public.pagos ADD COLUMN IF NOT EXISTS monto numeric(10,2)");
+    $conn->exec("ALTER TABLE public.pagos ADD COLUMN IF NOT EXISTS monto_recibido numeric(10,2)");
+    $conn->exec("ALTER TABLE public.pagos ADD COLUMN IF NOT EXISTS cambio numeric(10,2) DEFAULT 0");
+    $conn->exec("ALTER TABLE public.pagos ADD COLUMN IF NOT EXISTS fecha_pago timestamp without time zone DEFAULT CURRENT_TIMESTAMP");
+
+    // Asegurar columnas de cierre en public.ordenes que actualiza sp_registrar_pago
+    $conn->exec("ALTER TABLE public.ordenes ADD COLUMN IF NOT EXISTS cerrado_en timestamp without time zone");
+    $conn->exec("ALTER TABLE public.ordenes ADD COLUMN IF NOT EXISTS fecha_cierre timestamp without time zone");
+    $conn->exec("ALTER TABLE public.ordenes ADD COLUMN IF NOT EXISTS metodo_pago character varying(50)");
+
+    // Sincronizar secuencia SERIAL de pagos
+    $conn->exec("SELECT setval(pg_get_serial_sequence('public.pagos', 'id_pago'), COALESCE((SELECT MAX(id_pago) FROM public.pagos), 0) + 1, false)");
+
     $data = json_decode(file_get_contents("php://input"), true) ?: $_POST;
     if (!$data) {
         throw new Exception("Datos de pago inválidos.");
